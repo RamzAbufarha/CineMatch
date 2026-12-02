@@ -1,131 +1,524 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Find the perfect movie for your group.">
-
-    <title>CineMatch Pro | Movie Night Planner</title>
-    <link rel="stylesheet" href="/src/styles.css">
+    <title>CineMatch | Smart Movie Night Planner</title>
+    <link rel="stylesheet" href="../static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        rel="stylesheet">
 </head>
 
 <body>
 
-    <header class="header">
-        <a class="logo" href="#">CineMatch<span>Pro</span></a>
-        <span class="header-label">Smart Movie Night Planner</span>
+    <header class="navbar">
+        <a href="#" class="logo">
+            <span class="logo-icon">✦</span>
+            Cine<span>Match</span>
+        </a>
+
+        <nav>
+            <a href="#preferences">Preferences</a>
+            <a href="#recommendations">Movies</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <a href="#preferences" class="nav-button">Plan Your Night ↗</a>
     </header>
 
-    <main class="container">
+    <main>
 
+        <!-- HERO SECTION -->
         <section class="hero">
-            <span class="subtitle">YOUR MOVIE NIGHT, SIMPLIFIED</span>
-            <h1>Different tastes. One perfect movie.</h1>
-            <p>
-                Find a movie that matches your group's
-                preferences and available time.
-            </p>
+            <div class="hero-content">
+                <div class="eyebrow">
+                    <span></span> YOUR NEXT MOVIE NIGHT STARTS HERE
+                </div>
+
+                <h1>
+                    Different tastes.<br>
+                    One <span>perfect movie.</span>
+                </h1>
+
+                <p>
+                    Stop scrolling. Start watching.
+                    Bring everyone's preferences together and discover
+                    the perfect movie for your group.
+                </p>
+
+                <a href="#preferences" class="primary-button">
+                    Plan Your Movie Night <span>→</span>
+                </a>
+
+                <div class="hero-stats">
+                    <div>
+                        <strong>1–5</strong>
+                        <small>Group Members</small>
+                    </div>
+                    <div>
+                        <strong>∞</strong>
+                        <small>Movie Possibilities</small>
+                    </div>
+                    <div>
+                        <strong>100%</strong>
+                        <small>Group Focused</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="hero-glow"></div>
+                <div class="floating-label">✦ YOUR NEXT FAVORITE FILM</div>
+
+                <div class="hero-poster">
+                    <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=700"
+                        alt="Cinematic movie theater">
+                    <div class="poster-overlay">
+                        <span>THE PERFECT NIGHT</span>
+                        <h2>One Night.<br>One Movie.</h2>
+                    </div>
+                </div>
+
+                <div class="floating-rating">
+                    <span>★</span>
+                    <div>
+                        <strong>9.2/10</strong>
+                        <small>Movie Night Rating</small>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <section class="planner">
+        <!-- PREFERENCES SECTION -->
+        <section class="preferences section" id="preferences">
 
-            <h2>Plan Your Movie Night</h2>
-
-            <form id="movie-form">
-
-                <div class="section-heading">
-                    <h3>Group Preferences</h3>
-
-                    <button type="button" id="add-person">
-                        + Add Person
-                    </button>
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">LET'S GET PERSONAL</div>
+                    <h2>Build Your <span>Movie Night</span></h2>
+                    <p>Tell us what everyone loves. We'll find the common ground.</p>
                 </div>
 
-                <div id="participants"></div>
+                <div class="step-indicator">01 <span>/ 03</span></div>
+            </div>
 
-                <div class="form-group">
-                    <label for="max-minutes">
-                        Available Time (minutes)
+            <!-- GROUP MEMBERS -->
+            <div class="section-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="number">01</span>
+                        <h3>Who's watching tonight?</h3>
+                    </div>
+                    <span class="hint">3 members added</span>
+                </div>
+
+                <div class="members-grid">
+
+                    <div class="member-card">
+                        <div class="avatar avatar-one">A</div>
+                        <div class="member-info">
+                            <h4>Alex</h4>
+                            <p>Movie Lover</p>
+                        </div>
+                        <span class="member-check">✓</span>
+                    </div>
+
+                    <div class="member-card">
+                        <div class="avatar avatar-two">S</div>
+                        <div class="member-info">
+                            <h4>Sarah</h4>
+                            <p>Movie Lover</p>
+                        </div>
+                        <span class="member-check">✓</span>
+                    </div>
+
+                    <div class="member-card">
+                        <div class="avatar avatar-three">J</div>
+                        <div class="member-info">
+                            <h4>James</h4>
+                            <p>Movie Lover</p>
+                        </div>
+                        <span class="member-check">✓</span>
+                    </div>
+
+                    <label class="add-member">
+                        <span>+</span>
+                        Add Member
                     </label>
 
-                    <input
-                        type="number"
-                        id="max-minutes"
-                        min="45"
-                        max="240"
-                        value="90"
-                        required
-                    >
+                </div>
+            </div>
+
+            <!-- MOOD SELECTION -->
+            <div class="section-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="number">02</span>
+                        <h3>What's the mood tonight?</h3>
+                    </div>
+                    <span class="hint">Choose your moods</span>
                 </div>
 
-                <div class="form-group">
-                    <label for="region">
-                        Streaming Region
+                <div class="mood-grid">
+
+                    <label class="choice-card">
+                        <input type="checkbox" checked>
+                        <span class="choice-content">
+                            <span class="choice-icon">😊</span>
+                            <span>Happy</span>
+                        </span>
                     </label>
 
-                    <select id="region">
-                        <option value="US">United States</option>
-                        <option value="GB">United Kingdom</option>
-                        <option value="DE">Germany</option>
-                    </select>
+                    <label class="choice-card">
+                        <input type="checkbox">
+                        <span class="choice-content">
+                            <span class="choice-icon">❤️</span>
+                            <span>Romantic</span>
+                        </span>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="checkbox">
+                        <span class="choice-content">
+                            <span class="choice-icon">⚡</span>
+                            <span>Excited</span>
+                        </span>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="checkbox">
+                        <span class="choice-content">
+                            <span class="choice-icon">👻</span>
+                            <span>Scared</span>
+                        </span>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="checkbox">
+                        <span class="choice-content">
+                            <span class="choice-icon">🔍</span>
+                            <span>Curious</span>
+                        </span>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="checkbox">
+                        <span class="choice-content">
+                            <span class="choice-icon">🥹</span>
+                            <span>Emotional</span>
+                        </span>
+                    </label>
+
+                </div>
+            </div>
+
+            <!-- GENRES -->
+            <div class="section-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="number">03</span>
+                        <h3>Pick your favorite genres</h3>
+                    </div>
+                    <span class="hint">Select multiple</span>
                 </div>
 
-                <button type="submit" id="find-movies">
-                    Find Our Perfect Movie
+                <div class="genre-grid">
+                    <label class="genre-option">
+                        <input type="checkbox" checked>
+                        <span>🎭 Drama</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>😂 Comedy</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>💘 Romance</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>💥 Action</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>🧩 Mystery</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>👻 Horror</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>🚀 Sci-Fi</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>🗺️ Adventure</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>🧙 Fantasy</span>
+                    </label>
+
+                    <label class="genre-option">
+                        <input type="checkbox">
+                        <span>🔪 Thriller</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- AVAILABLE TIME -->
+            <div class="section-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="number">04</span>
+                        <h3>How much time do you have?</h3>
+                    </div>
+                    <span class="hint">Choose one</span>
+                </div>
+
+                <div class="time-grid">
+
+                    <label class="time-option">
+                        <input type="radio" name="time" checked>
+                        <span class="time-content">
+                            <strong>Under 90</strong>
+                            <small>Quick & sweet</small>
+                            <span class="time-icon">⏱</span>
+                        </span>
+                    </label>
+
+                    <label class="time-option">
+                        <input type="radio" name="time">
+                        <span class="time-content">
+                            <strong>90–120</strong>
+                            <small>Perfect evening</small>
+                            <span class="time-icon">🍿</span>
+                        </span>
+                    </label>
+
+                    <label class="time-option">
+                        <input type="radio" name="time">
+                        <span class="time-content">
+                            <strong>120–150</strong>
+                            <small>Movie adventure</small>
+                            <span class="time-icon">🎬</span>
+                        </span>
+                    </label>
+
+                    <label class="time-option">
+                        <input type="radio" name="time">
+                        <span class="time-content">
+                            <strong>150+</strong>
+                            <small>All night long</small>
+                            <span class="time-icon">🌙</span>
+                        </span>
+                    </label>
+
+                </div>
+            </div>
+
+            <!-- RECOMMENDATION PREFERENCE -->
+            <div class="section-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="number">05</span>
+                        <h3>What matters most?</h3>
+                    </div>
+                    <span class="hint">Choose your priority</span>
+                </div>
+
+                <div class="priority-grid">
+
+                    <label class="priority-option">
+                        <input type="radio" name="priority" checked>
+                        <span class="priority-content">
+                            <span class="priority-icon">👥</span>
+                            <strong>Everyone Included</strong>
+                            <small>Find a movie that matches the most people.</small>
+                        </span>
+                    </label>
+
+                    <label class="priority-option">
+                        <input type="radio" name="priority">
+                        <span class="priority-content">
+                            <span class="priority-icon">⭐</span>
+                            <strong>Highest Rated</strong>
+                            <small>Choose the best-rated movie possible.</small>
+                        </span>
+                    </label>
+
+                    <label class="priority-option">
+                        <input type="radio" name="priority">
+                        <span class="priority-content">
+                            <span class="priority-icon">⚖️</span>
+                            <strong>Best Balance</strong>
+                            <small>Balance group preferences and ratings.</small>
+                        </span>
+                    </label>
+
+                </div>
+            </div>
+
+            <div class="find-button-container">
+                <p>✨ A perfect movie night is just one click away.</p>
+                <button class="find-button" type="button">
+                    <span>✦</span> Find Our Perfect Movie <span>→</span>
                 </button>
-
-            </form>
-
-        </section>
-
-        <div id="loading" role="status" hidden>
-            Finding the best movies for your group...
-        </div>
-
-        <div id="message" role="status" aria-live="polite"></div>
-
-        <section id="results-section" hidden>
-
-            <h2>Recommended Movies</h2>
-
-            <div id="movie-results"></div>
+            </div>
 
         </section>
 
-        <section id="time-extension" hidden>
+        <!-- RECOMMENDATIONS -->
+        <section class="recommendations section" id="recommendations">
 
-            <h2>Smart Time Extension</h2>
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">HANDPICKED FOR YOUR GROUP</div>
+                    <h2>Your Movie <span>Matches</span></h2>
+                    <p>Movies that bring everyone's taste together.</p>
+                </div>
 
-            <p id="extension-message"></p>
+                <div class="match-summary">
+                    <span>✦</span> 3 MOVIES FOUND
+                </div>
+            </div>
 
-            <button type="button" id="accept-extension">
-                Extend Movie Night
-            </button>
+            <div class="movie-grid">
+
+                <!-- MOVIE 1 -->
+                <article class="movie-card featured-movie">
+                    <div class="movie-poster">
+                        <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600"
+                            alt="Cinema movie poster">
+
+                        <span class="top-pick">✦ TOP MATCH</span>
+                        <span class="compatibility">96% Match</span>
+                    </div>
+
+                    <div class="movie-details">
+                        <div class="movie-meta">
+                            <span>2024</span>
+                            <span>•</span>
+                            <span>Drama / Romance</span>
+                        </div>
+
+                        <h3>The Perfect Story</h3>
+
+                        <div class="movie-rating">
+                            <span>★</span> 8.7 <small>/ 10</small>
+                            <span class="runtime">⏱ 105 min</span>
+                        </div>
+
+                        <div class="match-reason">
+                            <strong>Why it matches</strong>
+                            <p>Matches the preferences of all three members.</p>
+                        </div>
+
+                        <div class="match-progress">
+                            <span style="width:96%"></span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- MOVIE 2 -->
+                <article class="movie-card">
+                    <div class="movie-poster">
+                        <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600"
+                            alt="Cinema movie poster">
+
+                        <span class="compatibility">89% Match</span>
+                    </div>
+
+                    <div class="movie-details">
+                        <div class="movie-meta">
+                            <span>2023</span>
+                            <span>•</span>
+                            <span>Comedy / Drama</span>
+                        </div>
+
+                        <h3>Midnight Memories</h3>
+
+                        <div class="movie-rating">
+                            <span>★</span> 8.2 <small>/ 10</small>
+                            <span class="runtime">⏱ 98 min</span>
+                        </div>
+
+                        <div class="match-reason">
+                            <strong>Why it matches</strong>
+                            <p>A great balance between comedy and drama.</p>
+                        </div>
+
+                        <div class="match-progress">
+                            <span style="width:89%"></span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- MOVIE 3 -->
+                <article class="movie-card">
+                    <div class="movie-poster">
+                        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600"
+                            alt="Cinema movie poster">
+
+                        <span class="compatibility">82% Match</span>
+                    </div>
+
+                    <div class="movie-details">
+                        <div class="movie-meta">
+                            <span>2022</span>
+                            <span>•</span>
+                            <span>Mystery / Thriller</span>
+                        </div>
+
+                        <h3>Beyond The Shadows</h3>
+
+                        <div class="movie-rating">
+                            <span>★</span> 8.5 <small>/ 10</small>
+                            <span class="runtime">⏱ 115 min</span>
+                        </div>
+
+                        <div class="match-reason">
+                            <strong>Why it matches</strong>
+                            <p>Perfect for viewers who enjoy mystery and suspense.</p>
+                        </div>
+
+                        <div class="match-progress">
+                            <span style="width:82%"></span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
 
         </section>
+
+        <!-- FOOTER -->
+        <footer id="about">
+            <a href="#" class="logo">
+                <span class="logo-icon">✦</span>
+                Cine<span>Match</span>
+            </a>
+
+            <p>Making movie nights better, one match at a time.</p>
+
+            <span class="copyright">© 2026 CineMatch. All rights reserved.</span>
+        </footer>
 
     </main>
 
-    <footer class="footer">
-
-        <h3>CineMatch Pro</h3>
-
-        <p>
-            Web Services Technologies -
-            Birzeit University
-        </p>
-
-        <p>Powered by TMDB, OMDb and Watchmode.</p>
-
-        <p>
-            This product uses the TMDB API but is not
-            endorsed or certified by TMDB.
-        </p>
-
-    </footer>
-
-    <script type="module" src="/src/main.js"></script>
-
 </body>
+
 </html>
