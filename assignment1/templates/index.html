@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find the perfect movie for your group.">
+
+    <title>CineMatch Pro | Movie Night Planner</title>
+    <link rel="stylesheet" href="/src/styles.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <a class="logo" href="#">CineMatch<span>Pro</span></a>
+        <span class="header-label">Smart Movie Night Planner</span>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <span class="subtitle">YOUR MOVIE NIGHT, SIMPLIFIED</span>
+            <h1>Different tastes. One perfect movie.</h1>
+            <p>
+                Find a movie that matches your group's
+                preferences and available time.
+            </p>
+        </section>
+
+        <section class="planner">
+
+            <h2>Plan Your Movie Night</h2>
+
+            <form id="movie-form">
+
+                <div class="section-heading">
+                    <h3>Group Preferences</h3>
+
+                    <button type="button" id="add-person">
+                        + Add Person
+                    </button>
+                </div>
+
+                <div id="participants"></div>
+
+                <div class="form-group">
+                    <label for="max-minutes">
+                        Available Time (minutes)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="max-minutes"
+                        min="45"
+                        max="240"
+                        value="90"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="region">
+                        Streaming Region
+                    </label>
+
+                    <select id="region">
+                        <option value="US">United States</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="DE">Germany</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="find-movies">
+                    Find Our Perfect Movie
+                </button>
+
+            </form>
+
+        </section>
+
+        <div id="loading" role="status" hidden>
+            Finding the best movies for your group...
+        </div>
+
+        <div id="message" role="status" aria-live="polite"></div>
+
+        <section id="results-section" hidden>
+
+            <h2>Recommended Movies</h2>
+
+            <div id="movie-results"></div>
+
+        </section>
+
+        <section id="time-extension" hidden>
+
+            <h2>Smart Time Extension</h2>
+
+            <p id="extension-message"></p>
+
+            <button type="button" id="accept-extension">
+                Extend Movie Night
+            </button>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <h3>CineMatch Pro</h3>
+
+        <p>
+            Web Services Technologies -
+            Birzeit University
+        </p>
+
+        <p>Powered by TMDB, OMDb and Watchmode.</p>
+
+        <p>
+            This product uses the TMDB API but is not
+            endorsed or certified by TMDB.
+        </p>
+
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+
+</body>
+</html>
