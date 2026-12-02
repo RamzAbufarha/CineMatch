@@ -1,20 +1,28 @@
+import os
 import re
+from dataclasses import replace
 from pathlib import Path
+from secrets import token_urlsafe
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, session
 from requests.exceptions import RequestException
 
 from api.tmdb import get_genres
-from recommend import MAX_TIME, recommend_movies
+from recommend import MAX_EXTENSION, MAX_TIME, recommend_movies
+from search_state import ActiveSearch, SearchStore
 
 load_dotenv(Path(__file__).with_name(".env"), override=False)
 
 app = Flask(__name__)
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or None
+active_searches = SearchStore()
 
 MIN_TIME = 45
 PARTICIPANT_ROWS = range(1, 6)
 PROVIDER_ERRORS = (RequestException, ValueError, RuntimeError)
+UNAVAILABLE_OFFER = "This time-extension offer is no longer available. Use the current offer or start a new search."
+EXTENSIONS_NEED_KEY = "Set FLASK_SECRET_KEY in assignment1/.env to accept time extensions locally."
 
 
 def validate_form(rows, time_limit, genre_ids):
@@ -47,21 +55,79 @@ def validate_form(rows, time_limit, genre_ids):
     return participants, minutes, errors
 
 
-@app.route("/", methods=["GET", "POST"])
-def index():
-    rows = [
+def form_rows(values):
+    return [
         {
-            field: request.form.get(f"{field}_{number}", "")
+            field: values.get(f"{field}_{number}", "")
             for field in ("name", "first", "second")
         }
         for number in PARTICIPANT_ROWS
     ]
+
+
+def render_search(rows, time_limit, genres, *, errors=(), result=None,
+                  search_error=None, participant_count=0, offer_id=None, status=200):
+    return render_template(
+        "index.html", rows=rows, time_limit=time_limit, min_time=MIN_TIME,
+        max_time=MAX_TIME, genres=genres, genre_ids={str(genre["id"]) for genre in genres},
+        errors=errors, result=result, search_error=search_error,
+        participant_count=participant_count, submitted=request.method == "POST",
+        offer_id=offer_id, extension_config_message=None if app.secret_key else EXTENSIONS_NEED_KEY,
+    ), status
+
+
+def render_active(search, *, search_error=None, status=200):
+    if search is None:
+        return render_search(form_rows({}), "90", [], search_error=search_error, status=status)
+
+    rows = form_rows({})
+    for person in search.participants:
+        genres = person["genreIds"]
+        rows[person["id"] - 1] = {
+            "name": person["name"],
+            "first": str(genres[0]),
+            "second": str(genres[1]) if len(genres) == 2 else "",
+        }
+    return render_search(
+        rows, str(search.minutes), search.genres, result=search.result, search_error=search_error,
+        participant_count=len(search.participants), offer_id=search.offer_id, status=status,
+    )
+
+
+def valid_extension(search, offer):
+    proposed = offer.get("proposedMaxMinutes")
+    extra = offer.get("extraMinutes")
+    coverage = offer.get("newCoverage")
+    movie_id = offer.get("movieId")
+    best_coverage = max((movie["coverage"] for movie in search.result["picks"]), default=0)
+    return (
+        type(proposed) is int
+        and MIN_TIME <= search.minutes < proposed <= MAX_TIME
+        and type(extra) is int
+        and extra == proposed - search.minutes <= MAX_EXTENSION
+        and type(coverage) is int
+        and best_coverage < coverage <= len(search.participants)
+        and type(movie_id) is int
+        and movie_id > 0
+    )
+
+
+@app.route("/", methods=["GET", "POST"])
+def index():
     submitted = request.method == "POST"
+    session_id = session.get("search_id")
+    if not submitted and session_id:
+        search = active_searches.get(session_id)
+        if search is not None:
+            return render_active(search)
+
+    rows = form_rows(request.form)
     time_limit = request.form.get("max_minutes", "") if submitted else "90"
     participants = []
     errors = []
     result = None
     search_error = None
+    offer_id = None
     status = 200
 
     try:
@@ -87,10 +153,59 @@ def index():
                     if result["status"] == "partial" and not result["picks"]:
                         search_error = "We couldn't verify any movies for this search. Please try again."
                         status = 503
+                    elif app.secret_key:
+                        if not session_id:
+                            session_id = token_urlsafe(32)
+                            session["search_id"] = session_id
+                        search = ActiveSearch(participants, minutes, minutes, result, genres)
+                        active_searches.save(session_id, search)
+                        offer_id = search.offer_id
 
-    return render_template(
-        "index.html", rows=rows, time_limit=time_limit, min_time=MIN_TIME,
-        max_time=MAX_TIME, genres=genres, genre_ids=genre_ids, errors=errors,
-        result=result, search_error=search_error, participant_count=len(participants),
-        submitted=submitted,
-    ), status
+    return render_search(
+        rows, time_limit, genres, errors=errors, result=result, search_error=search_error,
+        participant_count=len(participants), offer_id=offer_id, status=status,
+    )
+
+
+@app.post("/accept-extension")
+def accept_extension():
+    if not app.secret_key:
+        return render_active(None, search_error=EXTENSIONS_NEED_KEY, status=503)
+
+    session_id = session.get("search_id")
+    search = active_searches.claim(session_id, request.form.get("offer_id"))
+    if search is None:
+        return render_active(active_searches.get(session_id), search_error=UNAVAILABLE_OFFER, status=409)
+
+    offer = search.result["extension"]
+    replacement = None
+    search_error = None
+    status = 200
+    try:
+        if not valid_extension(search, offer):
+            search_error = UNAVAILABLE_OFFER
+            status = 409
+        else:
+            try:
+                result = recommend_movies(
+                    search.participants, offer["proposedMaxMinutes"], forced_movie_id=offer["movieId"],
+                )
+            except PROVIDER_ERRORS:
+                search_error = "The extra-time search is temporarily unavailable. Your previous results are still shown. Please try again."
+                status = 503
+            else:
+                if any(pick["coverage"] >= offer["newCoverage"] for pick in result["picks"]):
+                    replacement = replace(search, minutes=offer["proposedMaxMinutes"], result=result)
+                else:
+                    message = (
+                        "The extra-time search could not confirm the promised improvement."
+                        if result["picks"] else "The extra-time search returned no verified movies."
+                    )
+                    search_error = f"{message} Your previous results are still shown. Please try again."
+                    status = 503 if result["status"] == "partial" else 422
+    finally:
+        finished = active_searches.finish(session_id, search, replacement)
+
+    if not finished:
+        return render_active(active_searches.get(session_id), search_error=UNAVAILABLE_OFFER, status=409)
+    return render_active(replacement or search, search_error=search_error, status=status)

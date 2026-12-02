@@ -1218,6 +1218,10 @@ footer p {
     margin-top: 16px;
 }
 
+.extension-offer form {
+    margin-top: 12px;
+}
+
 .poster-placeholder {
     display: grid;
     height: 100%;

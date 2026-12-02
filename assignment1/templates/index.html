@@ -173,6 +173,9 @@
                 <div>
                     <div class="eyebrow">HANDPICKED FOR YOUR GROUP</div>
                     <h2>Your Movie <span>Matches</span></h2>
+                    {% if result and result.picks %}
+                    <p>Time limit: {{ time_limit }} minutes</p>
+                    {% endif %}
                 </div>
                 {% if result and result.picks %}
                 {% set count = result.picks|length %}
@@ -189,7 +192,14 @@
                 <a href="#preferences">Back to preferences</a>
             </div>
             {% elif search_error %}
-            <p class="search-message" role="alert">{{ search_error }} <a href="#preferences">Back to preferences</a></p>
+            <p class="search-message" role="alert">
+                {{ search_error }}
+                {% if genres %}
+                <a href="#preferences">Back to preferences</a>
+                {% else %}
+                <a href="{{ url_for('index', _anchor='preferences') }}">Start a new search</a>
+                {% endif %}
+            </p>
             {% elif not genres and submitted %}
             <p class="search-message" role="alert">TMDB genres are currently unavailable. Please try again later.</p>
             {% elif genres and not result %}
@@ -246,10 +256,20 @@
             {% endif %}
 
             {% if result and result.extension %}
-            <p class="search-message extension-offer">
-                With {{ result.extension.extraMinutes }} more minutes ({{ result.extension.proposedMaxMinutes }} total),
-                a movie could match {{ result.extension.newCoverage }} of {{ participant_count }} participants.
-            </p>
+            <div class="search-message extension-offer">
+                <p>
+                    With {{ result.extension.extraMinutes }} more minutes ({{ result.extension.proposedMaxMinutes }} total),
+                    a movie could match {{ result.extension.newCoverage }} of {{ participant_count }} participants.
+                </p>
+                {% if offer_id %}
+                <form method="post" action="{{ url_for('accept_extension', _anchor='recommendations') }}">
+                    <input type="hidden" name="offer_id" value="{{ offer_id }}">
+                    <button class="find-button" type="submit">Accept extra time</button>
+                </form>
+                {% elif extension_config_message %}
+                <p>{{ extension_config_message }}</p>
+                {% endif %}
+            </div>
             {% endif %}
 
             {% if result and result.warnings %}
