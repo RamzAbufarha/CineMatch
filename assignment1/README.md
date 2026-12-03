@@ -4,13 +4,11 @@ CineMatch recommends up to three movies for a group of one to five people. Each 
 
 ## Team
 
-The names and handle below come from the repository history. Confirm the final roster and fill in the student IDs before submission.
-
 | Name | Student ID |
 | --- | --- |
-| Anas Hijjawe | **[Fill in]** |
-| Ramz Abufarha | **[Fill in]** |
-| **[Fill in full name for `yaqenaltaweel-art`]** | **[Fill in]** |
+| Anas Hamdan Al Haj | 1230038 |
+| Ramz Abufarha | 1230963 |
+| Yaqeen Al Taweel | 1231301 |
 
 ## APIs and data credits
 
@@ -55,21 +53,21 @@ Import [CineMatch.postman_collection.json](CineMatch.postman_collection.json). U
 | --- | --- | --- |
 | 1. Discover movies | **TMDB - Genre List**, then **TMDB - Discover OR**. The collection uses Comedy or Action (`35\|28`) and a 90-minute limit. | Choose a result and manually copy its `id` into the collection variable `tmdb_movie_id`. |
 | 2. Get its IMDb ID | **TMDB - Movie Details** sends `/3/movie/{{tmdb_movie_id}}` with `append_to_response=external_ids`. | Manually copy `external_ids.imdb_id` into the collection variable `imdb_id`. |
-| 3. Compare OMDb JSON and XML | **OMDb - Movie Ratings JSON** and **OMDb - Movie Ratings XML** both send `i={{imdb_id}}`, with `r=json` and `r=xml` respectively. | Compare the same title and IMDb rating in the JSON fields and XML attributes. Confirm the IMDb rating is numeric for the selected film. |
-| 4. Inspect viewing coverage | **TMDB - Watch Regions** and **TMDB - Movie Watch Providers**. The latter sends `/3/movie/{{tmdb_movie_id}}/watch/providers`. | Check for `iso_3166_1=PS` in the regions response. Find a country in the movie's `results` with offers and show its provider groups and TMDB watching link when present. |
+| 3. Compare OMDb JSON and XML | **OMDb - Movie Ratings JSON** and **OMDb - Movie Ratings XML** both send `i={{imdb_id}}`, with `r=json` and `r=xml` respectively. Use `tt0096283` to repeat the verified example. | Both formats returned **My Neighbor Totoro** and an IMDb rating of **8.1/10**, matching CineMatch. Compare the JSON fields with the XML attributes. |
+| 4. Inspect viewing coverage | **TMDB - Watch Regions** and **TMDB - Movie Watch Providers**. The latter sends `/3/movie/{{tmdb_movie_id}}/watch/providers`. | On December 3, 2026, Watch Regions listed **Palestinian Territories** (`iso_3166_1=PS`). Check the movie's `results` for the selected country to see its offer groups and watching link when available. Offers depend on both title and country. |
 
 The collection also includes an AND discovery comparison, a repeat search with a 105-minute cap, and an OMDb invalid-ID example. [TMDB authentication](https://developer.themoviedb.org/docs/authentication-application) · [TMDB discovery](https://developer.themoviedb.org/reference/discover-movie) · [TMDB viewing regions](https://developer.themoviedb.org/reference/watch-providers-available-regions)
 
 ## Demo Part 2 · Browser
 
-1. Enter **Avery — Drama** and **Sam — Comedy**, one genre each, with a **90-minute** limit. Submit and show the movie titles, runtimes, matched people, group coverage, and ratings. For a live demo, confirm a displayed film's IMDb rating against the OMDb response from Part 1 using that same film's IMDb ID.
-2. In **Where to Watch**, choose one supported country, then switch to another. Confirm the same movie titles and order. Choose a country with offers, open **View watching options**, and confirm the TMDB page matches both the movie and country.
-3. If there is an extension offer, record the exact participants and genres, starting limit, extra minutes, proposed total, maximum coverage on the current cards, coverage after accepting, and a country with offers. Click **Accept extra time** and confirm the new time, improved coverage, and retained viewing country.
+1. Enter **Anas — Animation**, **Ramz — Fantasy**, and **Yaqeen — Horror**, one genre each, and submit with an **85-minute** limit. Show the movie titles, runtimes, ratings, and group coverage. The best match covered **2 of 3** participants in the live demo.
+2. Click **Accept extra time** on the **9-minute** offer. In the live run, **La venganza del Charro Negro** appeared first at the new **94-minute** limit and covered **3 of 3** participants.
+3. In **Where to Watch**, compare **United States** and **United Kingdom** on the same results. The live switch changed the offers and preserved the movie titles and order. Open **View watching options** on a card with a link to show its external watching page.
 
 ### Verification status
 
-- Live TMDB genres, results, providers, and PS coverage are pending because `TMDB_TOKEN` was unset. The live PS result is unknown. A live OMDb rating and the Postman JSON/XML comparison are pending because `OMDB_API_KEY` was unset. `FLASK_SECRET_KEY` was also unset, so the live browser country switch and extension flow need local configuration.
-- Headless Chrome verified the fixture demo with **Avery — Drama**, **Sam — Comedy**, and **90 minutes**. It showed Festival Drama and Evening Comedy, fixture ratings, and a **7-minute** offer. Switching from the **United States** (fixture subscription) to the **United Kingdom** (fixture rental) kept the cards in the same order. The watching link navigated to the expected movie ID and `GB` locale with the response intercepted by the test. Accepting extra time showed The Shared Pick, raised the limit to **97 minutes**, improved best coverage from **1/2 to 2/2**, and kept the United Kingdom selected. The corresponding live demo and external watch page are still pending.
+- The live checks covered the OMDb JSON/XML rating match, TMDB region coverage, the browser country switch, and time-extension acceptance described above. The project owner manually checked the external **View watching options** link.
+- The separate headless Chrome fixture demo used **Avery — Drama**, **Sam — Comedy**, and **90 minutes**. It verified fixture ratings, a US-to-UK switch with stable card order, and acceptance of a **7-minute** offer that improved best coverage from **1/2 to 2/2**. The fixture test intercepted the watching-link destination.
 - Milestones 1–4 passed through Flask's test client. Their scripts (`milestone1_verify.py` through `milestone4_verify.py`) and the local browser fixture and verification scripts live under the ignored `.venv/` directory. A fresh checkout contains the Flask app and setup instructions.
 
 ### OMDb tests in a fresh checkout
