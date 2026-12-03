@@ -1,0 +1,453 @@
+{
+  "info": {
+    "_postman_id": "88af9207-d1df-4d07-ba6c-7e305b40d804",
+    "name": "CineMatch API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60699024",
+    "_collection_link": "https://go.postman.co/collection/60699024-88af9207-d1df-4d07-ba6c-7e305b40d804?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "OMDb - Movie Ratings JSON",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://www.omdbapi.com/?apikey={{omdb_api_key}}&i={{imdb_id}}&r=json",
+          "protocol": "https",
+          "host": [
+            "www",
+            "omdbapi",
+            "com"
+          ],
+          "path": [
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{omdb_api_key}}"
+            },
+            {
+              "key": "i",
+              "value": "{{imdb_id}}"
+            },
+            {
+              "key": "r",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "OMDb - Invalid Movie ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://www.omdbapi.com/?apikey={{omdb_api_key}}&i=tt0000000&r=json",
+          "protocol": "https",
+          "host": [
+            "www",
+            "omdbapi",
+            "com"
+          ],
+          "path": [
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{omdb_api_key}}"
+            },
+            {
+              "key": "i",
+              "value": "tt0000000"
+            },
+            {
+              "key": "r",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "OMDb - Movie Ratings XML",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://www.omdbapi.com/?apikey={{omdb_api_key}}&i={{imdb_id}}&r=xml",
+          "protocol": "https",
+          "host": [
+            "www",
+            "omdbapi",
+            "com"
+          ],
+          "path": [
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{omdb_api_key}}"
+            },
+            {
+              "key": "i",
+              "value": "{{imdb_id}}"
+            },
+            {
+              "key": "r",
+              "value": "xml"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TMDB - Discover OR",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tmdb_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.themoviedb.org/3/discover/movie?with_genres=35|28&with_runtime.gte=1&with_runtime.lte=90&include_adult=false&page=1&language=en-US",
+          "protocol": "https",
+          "host": [
+            "api",
+            "themoviedb",
+            "org"
+          ],
+          "path": [
+            "3",
+            "discover",
+            "movie"
+          ],
+          "query": [
+            {
+              "key": "with_genres",
+              "value": "35|28"
+            },
+            {
+              "key": "with_runtime.gte",
+              "value": "1"
+            },
+            {
+              "key": "with_runtime.lte",
+              "value": "90"
+            },
+            {
+              "key": "include_adult",
+              "value": "false"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "language",
+              "value": "en-US"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TMDB - Discover Extended Time",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tmdb_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.themoviedb.org/3/discover/movie?with_genres=35|28&with_runtime.gte=1&with_runtime.lte=105&include_adult=false&page=1&language=en-US",
+          "protocol": "https",
+          "host": [
+            "api",
+            "themoviedb",
+            "org"
+          ],
+          "path": [
+            "3",
+            "discover",
+            "movie"
+          ],
+          "query": [
+            {
+              "key": "with_genres",
+              "value": "35|28"
+            },
+            {
+              "key": "with_runtime.gte",
+              "value": "1"
+            },
+            {
+              "key": "with_runtime.lte",
+              "value": "105"
+            },
+            {
+              "key": "include_adult",
+              "value": "false"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "language",
+              "value": "en-US"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TMDB - Discover AND",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tmdb_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.themoviedb.org/3/discover/movie?with_genres=35,28&with_runtime.gte=1&with_runtime.lte=90&include_adult=false&page=1&language=en-US",
+          "protocol": "https",
+          "host": [
+            "api",
+            "themoviedb",
+            "org"
+          ],
+          "path": [
+            "3",
+            "discover",
+            "movie"
+          ],
+          "query": [
+            {
+              "key": "with_genres",
+              "value": "35,28"
+            },
+            {
+              "key": "with_runtime.gte",
+              "value": "1"
+            },
+            {
+              "key": "with_runtime.lte",
+              "value": "90"
+            },
+            {
+              "key": "include_adult",
+              "value": "false"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "language",
+              "value": "en-US"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TMDB - Genre List",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tmdb_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.themoviedb.org/3/genre/movie/list",
+          "protocol": "https",
+          "host": [
+            "api",
+            "themoviedb",
+            "org"
+          ],
+          "path": [
+            "3",
+            "genre",
+            "movie",
+            "list"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TMDB - Movie Watch Providers",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tmdb_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.themoviedb.org/3/movie/{{tmdb_movie_id}}/watch/providers",
+          "protocol": "https",
+          "host": [
+            "api",
+            "themoviedb",
+            "org"
+          ],
+          "path": [
+            "3",
+            "movie",
+            "{{tmdb_movie_id}}",
+            "watch",
+            "providers"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TMDB - Watch Regions",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tmdb_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.themoviedb.org/3/watch/providers/regions?language=en-US",
+          "protocol": "https",
+          "host": [
+            "api",
+            "themoviedb",
+            "org"
+          ],
+          "path": [
+            "3",
+            "watch",
+            "providers",
+            "regions"
+          ],
+          "query": [
+            {
+              "key": "language",
+              "value": "en-US"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TMDB - Movie Details",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tmdb_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.themoviedb.org/3/movie/{{tmdb_movie_id}}?append_to_response=external_ids&language=en-US",
+          "protocol": "https",
+          "host": [
+            "api",
+            "themoviedb",
+            "org"
+          ],
+          "path": [
+            "3",
+            "movie",
+            "{{tmdb_movie_id}}"
+          ],
+          "query": [
+            {
+              "key": "append_to_response",
+              "value": "external_ids"
+            },
+            {
+              "key": "language",
+              "value": "en-US"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "omdb_api_key",
+      "value": ""
+    },
+    {
+      "key": "tmdb_token",
+      "value": ""
+    },
+    {
+      "key": "imdb_id",
+      "value": ""
+    },
+    {
+      "key": "tmdb_movie_id",
+      "value": ""
+    }
+  ]
+}
