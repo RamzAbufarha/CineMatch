@@ -211,6 +211,45 @@
             {% endif %}
 
             {% if result and result.picks %}
+            <section class="search-message viewing-controls" id="where-to-watch" aria-labelledby="viewing-heading">
+                <h3 id="viewing-heading">Where to Watch</h3>
+                {% if viewing_config_message %}
+                <p>{{ viewing_config_message }}</p>
+                {% elif viewing and not viewing.countries %}
+                <p role="alert">Viewing countries are temporarily unavailable. <a href="{{ url_for('index', _anchor='where-to-watch') }}">Retry loading countries</a></p>
+                {% elif viewing %}
+                {% if 'PS' not in viewing.countries %}
+                <p>Palestine (PS) is outside TMDB's reported viewing coverage. Choose a supported country to see its offers.</p>
+                {% endif %}
+                {% if viewing.error %}
+                <p role="alert">{{ viewing.error }}</p>
+                {% endif %}
+                {% if viewing.country_name %}
+                <p>Showing viewing options for <strong>{{ viewing.country_name }}</strong>.</p>
+                {% elif viewing.country %}
+                <p>The previous country is outside the current reported coverage. Choose a supported country.</p>
+                {% endif %}
+                <form method="post" action="{{ url_for('update_viewing', retry=false, _anchor='where-to-watch') }}">
+                    <input type="hidden" name="search_token" value="{{ viewing.search_token }}">
+                    <label for="viewing-country">Viewing country</label>
+                    <select id="viewing-country" name="country" required>
+                        <option value="">Choose a country</option>
+                        {% for code, name in viewing.countries.items() %}
+                        <option value="{{ code }}"{% if code == viewing.country %} selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="find-button" type="submit">Show watching options</button>
+                </form>
+                {% if viewing.country_name and none in viewing.movies.values() %}
+                <form method="post" action="{{ url_for('update_viewing', retry=true, _anchor='where-to-watch') }}">
+                    <input type="hidden" name="search_token" value="{{ viewing.search_token }}">
+                    <input type="hidden" name="country" value="{{ viewing.country }}">
+                    <button class="find-button" type="submit">Retry unavailable lookups</button>
+                </form>
+                {% endif %}
+                {% endif %}
+                <p>Viewing availability data provided by JustWatch.</p>
+            </section>
             <div class="movie-grid">
                 {% for movie in result.picks %}
                 <article class="movie-card{% if loop.first %} featured-movie{% endif %}">
@@ -249,6 +288,37 @@
                         <div class="match-progress" aria-hidden="true">
                             <span style="width: {{ 100 * movie.coverage / movie.participantCount }}%"></span>
                         </div>
+                        {% if viewing and viewing.country_name %}
+                        {% set options = viewing.movies.get(movie.id) %}
+                        <section class="movie-viewing">
+                            <h4>Where to Watch in {{ viewing.country_name }}</h4>
+                            {% if options is none %}
+                            <p>Viewing lookup unavailable. <a href="#where-to-watch">Go to retry</a>.</p>
+                            {% else %}
+                            {% for group, providers in options.groups.items() %}
+                            <h5>{{ group }}</h5>
+                            <ul>
+                                {% for provider in providers %}
+                                <li>
+                                    {% if provider.logo %}
+                                    <img src="{{ provider.logo }}" alt="" width="26" height="26" loading="lazy">
+                                    {% endif %}
+                                    <span>{{ provider.name }}</span>
+                                    {% if provider.website %}
+                                    <a href="{{ provider.website }}" aria-label="{{ provider.name }} provider website">Provider website</a>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p>No reported offers for this country.</p>
+                            {% endfor %}
+                            {% if options.link %}
+                            <p><a href="{{ options.link }}">View watching options</a></p>
+                            {% endif %}
+                            {% endif %}
+                        </section>
+                        {% endif %}
                     </div>
                 </article>
                 {% endfor %}

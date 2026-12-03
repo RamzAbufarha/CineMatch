@@ -1222,6 +1222,60 @@ footer p {
     margin-top: 12px;
 }
 
+.viewing-controls form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.viewing-controls select {
+    max-width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-light);
+    color: var(--white);
+    color-scheme: dark;
+    font: inherit;
+}
+
+.viewing-controls .find-button {
+    padding: 9px 14px;
+}
+
+.movie-viewing {
+    margin-top: 16px;
+    font-size: 14px;
+}
+
+.movie-viewing h5,
+.movie-viewing p {
+    margin-top: 8px;
+}
+
+.movie-viewing ul {
+    list-style: none;
+}
+
+.movie-viewing li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.movie-viewing img {
+    border-radius: 5px;
+}
+
+.movie-viewing a {
+    color: var(--purple-light);
+    text-decoration: underline;
+}
+
 .poster-placeholder {
     display: grid;
     height: 100%;

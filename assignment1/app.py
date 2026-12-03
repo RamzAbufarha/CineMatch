@@ -11,6 +11,7 @@ from requests.exceptions import RequestException
 from api.tmdb import get_genres
 from recommend import MAX_EXTENSION, MAX_TIME, recommend_movies
 from search_state import ActiveSearch, SearchStore
+from viewing import movie_options, viewing_countries
 
 load_dotenv(Path(__file__).with_name(".env"), override=False)
 
@@ -23,6 +24,10 @@ PARTICIPANT_ROWS = range(1, 6)
 PROVIDER_ERRORS = (RequestException, ValueError, RuntimeError)
 UNAVAILABLE_OFFER = "This time-extension offer is no longer available. Use the current offer or start a new search."
 EXTENSIONS_NEED_KEY = "Set FLASK_SECRET_KEY in assignment1/.env to accept time extensions locally."
+VIEWING_NEEDS_KEY = "Set FLASK_SECRET_KEY in assignment1/.env to choose a viewing country locally."
+VIEWING_NEEDS_SEARCH = "Start a new search to choose a viewing country."
+STALE_VIEWING_SEARCH = "The active search changed. Use its current viewing controls."
+STALE_VIEWING_COUNTRY = "The viewing country changed. Retry lookups for the current country."
 
 
 def validate_form(rows, time_limit, genre_ids):
@@ -66,17 +71,19 @@ def form_rows(values):
 
 
 def render_search(rows, time_limit, genres, *, errors=(), result=None,
-                  search_error=None, participant_count=0, offer_id=None, status=200):
+                  search_error=None, participant_count=0, offer_id=None, viewing=None, status=200):
     return render_template(
         "index.html", rows=rows, time_limit=time_limit, min_time=MIN_TIME,
         max_time=MAX_TIME, genres=genres, genre_ids={str(genre["id"]) for genre in genres},
         errors=errors, result=result, search_error=search_error,
         participant_count=participant_count, submitted=request.method == "POST",
         offer_id=offer_id, extension_config_message=None if app.secret_key else EXTENSIONS_NEED_KEY,
+        viewing=viewing, viewing_config_message=None if app.secret_key else VIEWING_NEEDS_KEY,
     ), status
 
 
-def render_active(search, *, search_error=None, status=200):
+def render_active(search, *, search_error=None, status=200, countries=None, viewing_error=None,
+                  cached_viewing=False):
     if search is None:
         return render_search(form_rows({}), "90", [], search_error=search_error, status=status)
 
@@ -88,9 +95,25 @@ def render_active(search, *, search_error=None, status=200):
             "first": str(genres[0]),
             "second": str(genres[1]) if len(genres) == 2 else "",
         }
+    viewing = None
+    picks = search.result["picks"]
+    if picks:
+        if countries is None:
+            countries = viewing_countries(cached_only=cached_viewing)
+        country, movies = active_searches.viewing_snapshot(search)
+        if country in countries and not cached_viewing:
+            updated = {movie["id"]: movie_options(movie["id"], country) for movie in picks}
+            if active_searches.save_viewing_movies(session.get("search_id"), search, country, movies, updated):
+                movies = updated
+            else:
+                country, movies = active_searches.viewing_snapshot(search)
+        viewing = {
+            "countries": countries, "country": country, "country_name": countries.get(country),
+            "movies": movies, "search_token": search.search_token, "error": viewing_error,
+        }
     return render_search(
         rows, str(search.minutes), search.genres, result=search.result, search_error=search_error,
-        participant_count=len(search.participants), offer_id=search.offer_id, status=status,
+        participant_count=len(search.participants), offer_id=search.offer_id, viewing=viewing, status=status,
     )
 
 
@@ -127,7 +150,6 @@ def index():
     errors = []
     result = None
     search_error = None
-    offer_id = None
     status = 200
 
     try:
@@ -159,12 +181,54 @@ def index():
                             session["search_id"] = session_id
                         search = ActiveSearch(participants, minutes, minutes, result, genres)
                         active_searches.save(session_id, search)
-                        offer_id = search.offer_id
+                        return render_active(search)
 
     return render_search(
         rows, time_limit, genres, errors=errors, result=result, search_error=search_error,
-        participant_count=len(participants), offer_id=offer_id, status=status,
+        participant_count=len(participants), status=status,
     )
+
+
+def viewing_conflict(session_id, message):
+    return render_active(active_searches.get(session_id), search_error=message,
+                         status=409, cached_viewing=True)
+
+
+@app.post("/viewing-country", defaults={"retry": False})
+@app.post("/retry-viewing", defaults={"retry": True})
+def update_viewing(retry):
+    if not app.secret_key:
+        return render_active(None, search_error=VIEWING_NEEDS_KEY, status=503)
+
+    session_id = session.get("search_id")
+    search = active_searches.get(session_id)
+    if search is None or not search.result["picks"]:
+        return viewing_conflict(session_id, VIEWING_NEEDS_SEARCH)
+    if request.form.get("search_token") != search.search_token:
+        return viewing_conflict(session_id, STALE_VIEWING_SEARCH)
+
+    country = request.form.get("country")
+    if retry:
+        current_country, movies = active_searches.viewing_snapshot(search)
+        if not current_country or country != current_country:
+            return viewing_conflict(session_id, STALE_VIEWING_COUNTRY)
+        if active_searches.get(session_id) is not search:
+            return viewing_conflict(session_id, STALE_VIEWING_SEARCH)
+        updated = {movie_id: movie_options(movie_id, country) if options is None else options
+                   for movie_id, options in movies.items()}
+        if not active_searches.save_viewing_movies(session_id, search, country, movies, updated):
+            return viewing_conflict(session_id, "Viewing options changed. Use the current viewing controls.")
+        return render_active(search, cached_viewing=True)
+
+    countries = viewing_countries()
+    if not countries:
+        return render_active(search, countries=countries, status=503)
+    if country not in countries:
+        return render_active(search, countries=countries, status=400,
+                             viewing_error="Choose a country from the supported list.", cached_viewing=True)
+    if not active_searches.set_viewing_country(session_id, search, country):
+        return viewing_conflict(session_id, STALE_VIEWING_SEARCH)
+    return render_active(search, countries=countries)
 
 
 @app.post("/accept-extension")
