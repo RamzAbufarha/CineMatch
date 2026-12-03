@@ -6,7 +6,6 @@ import requests
 
 from api.tmdb import discover_movies, get_movie_details
 from api.omdb import get_ratings
-from api.watchmode import get_streaming_sources
 
 MAX_PAGES = 2
 MAX_CANDIDATES = 12
@@ -373,37 +372,14 @@ def recommend_movies(
 
     ranked_movies = rank_finalists(rated_movies)
 
-    def attach_streaming(movie):
-        streaming = get_streaming_sources(
-            movie.get("imdbId"),
-            region
-        )
-
-        return {
+    picks = [
+        {
             **movie,
             "participantCount": len(participants),
-            "minutesLeft": max_minutes - movie["runtime"],
-            "streaming": streaming
+            "minutesLeft": max_minutes - movie["runtime"]
         }
-
-    with ThreadPoolExecutor(
-        max_workers=CONCURRENCY
-    ) as executor:
-        picks = list(
-            executor.map(
-                attach_streaming,
-                ranked_movies
-            )
-        )
-
-    for movie in picks:
-        if movie["streaming"]["status"] not in (
-            "ok",
-            "unavailable"
-        ):
-            warnings.append(
-                f"Streaming lookup unavailable for {movie['title']}."
-            )
+        for movie in ranked_movies
+    ]
 
     extension = None
 

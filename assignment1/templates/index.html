@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CineMatch | Smart Movie Night Planner</title>
-    <link rel="stylesheet" href="../static/styles.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -93,416 +93,260 @@
             </div>
         </section>
 
+        {% macro genre_select(field, label, selected, required) %}
+        <label>
+            {{ label }}
+            <select name="{{ field }}"{% if required %} required{% endif %}>
+                <option value="">Choose a genre</option>
+                {% if selected and selected not in genre_ids %}
+                <option value="{{ selected }}" selected>Unavailable selection ({{ selected }})</option>
+                {% endif %}
+                {% for genre in genres %}
+                <option value="{{ genre.id }}"{% if selected == genre.id|string %} selected{% endif %}>{{ genre.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        {% endmacro %}
+
         <!-- PREFERENCES SECTION -->
         <section class="preferences section" id="preferences">
-
             <div class="section-heading">
                 <div>
                     <div class="eyebrow">LET'S GET PERSONAL</div>
                     <h2>Build Your <span>Movie Night</span></h2>
                     <p>Tell us what everyone loves. We'll find the common ground.</p>
                 </div>
-
-                <div class="step-indicator">01 <span>/ 03</span></div>
             </div>
 
-            <!-- GROUP MEMBERS -->
-            <div class="section-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="number">01</span>
-                        <h3>Who's watching tonight?</h3>
-                    </div>
-                    <span class="hint">3 members added</span>
-                </div>
+            {% if not genres and not submitted %}
+            <p class="search-message" role="alert">TMDB genres are currently unavailable. Reload this page to try again.</p>
+            {% endif %}
 
-                <div class="members-grid">
-
-                    <div class="member-card">
-                        <div class="avatar avatar-one">A</div>
-                        <div class="member-info">
-                            <h4>Alex</h4>
-                            <p>Movie Lover</p>
+            <form class="preferences-form" method="post" action="{{ url_for('index', _anchor='recommendations') }}">
+                <div class="section-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="number">01</span>
+                            <h3>Who's watching tonight?</h3>
                         </div>
-                        <span class="member-check">✓</span>
                     </div>
+                    <p class="field-help">Enter a name and one or two different genres for each person. Leave unused rows blank.</p>
+                    {% for row in rows %}
+                    {% set number = loop.index %}
+                    <fieldset class="participant-row">
+                        <legend>Participant {{ number }}{% if not loop.first %} <span>(optional)</span>{% endif %}</legend>
+                        <label>
+                            Name
+                            <input type="text" name="name_{{ number }}" value="{{ row.name }}"{% if loop.first %} required{% endif %}>
+                        </label>
+                        {{ genre_select('first_' ~ number, 'First genre', row.first, loop.first) }}
+                        {{ genre_select('second_' ~ number, 'Second genre (optional)', row.second, false) }}
+                    </fieldset>
+                    {% endfor %}
+                </div>
 
-                    <div class="member-card">
-                        <div class="avatar avatar-two">S</div>
-                        <div class="member-info">
-                            <h4>Sarah</h4>
-                            <p>Movie Lover</p>
+                <div class="section-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="number">02</span>
+                            <h3>How much time do you have?</h3>
                         </div>
-                        <span class="member-check">✓</span>
                     </div>
-
-                    <div class="member-card">
-                        <div class="avatar avatar-three">J</div>
-                        <div class="member-info">
-                            <h4>James</h4>
-                            <p>Movie Lover</p>
-                        </div>
-                        <span class="member-check">✓</span>
-                    </div>
-
-                    <label class="add-member">
-                        <span>+</span>
-                        Add Member
-                    </label>
-
-                </div>
-            </div>
-
-            <!-- MOOD SELECTION -->
-            <div class="section-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="number">02</span>
-                        <h3>What's the mood tonight?</h3>
-                    </div>
-                    <span class="hint">Choose your moods</span>
-                </div>
-
-                <div class="mood-grid">
-
-                    <label class="choice-card">
-                        <input type="checkbox" checked>
-                        <span class="choice-content">
-                            <span class="choice-icon">😊</span>
-                            <span>Happy</span>
-                        </span>
-                    </label>
-
-                    <label class="choice-card">
-                        <input type="checkbox">
-                        <span class="choice-content">
-                            <span class="choice-icon">❤️</span>
-                            <span>Romantic</span>
-                        </span>
-                    </label>
-
-                    <label class="choice-card">
-                        <input type="checkbox">
-                        <span class="choice-content">
-                            <span class="choice-icon">⚡</span>
-                            <span>Excited</span>
-                        </span>
-                    </label>
-
-                    <label class="choice-card">
-                        <input type="checkbox">
-                        <span class="choice-content">
-                            <span class="choice-icon">👻</span>
-                            <span>Scared</span>
-                        </span>
-                    </label>
-
-                    <label class="choice-card">
-                        <input type="checkbox">
-                        <span class="choice-content">
-                            <span class="choice-icon">🔍</span>
-                            <span>Curious</span>
-                        </span>
-                    </label>
-
-                    <label class="choice-card">
-                        <input type="checkbox">
-                        <span class="choice-content">
-                            <span class="choice-icon">🥹</span>
-                            <span>Emotional</span>
-                        </span>
-                    </label>
-
-                </div>
-            </div>
-
-            <!-- GENRES -->
-            <div class="section-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="number">03</span>
-                        <h3>Pick your favorite genres</h3>
-                    </div>
-                    <span class="hint">Select multiple</span>
-                </div>
-
-                <div class="genre-grid">
-                    <label class="genre-option">
-                        <input type="checkbox" checked>
-                        <span>🎭 Drama</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>😂 Comedy</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>💘 Romance</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>💥 Action</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>🧩 Mystery</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>👻 Horror</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>🚀 Sci-Fi</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>🗺️ Adventure</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>🧙 Fantasy</span>
-                    </label>
-
-                    <label class="genre-option">
-                        <input type="checkbox">
-                        <span>🔪 Thriller</span>
+                    <label class="time-limit">
+                        Time limit in minutes ({{ min_time }}&ndash;{{ max_time }})
+                        <input type="number" name="max_minutes" value="{{ time_limit }}"
+                            min="{{ min_time }}" max="{{ max_time }}" step="1" required>
                     </label>
                 </div>
-            </div>
 
-            <!-- AVAILABLE TIME -->
-            <div class="section-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="number">04</span>
-                        <h3>How much time do you have?</h3>
-                    </div>
-                    <span class="hint">Choose one</span>
+                <div class="find-button-container">
+                    <button class="find-button" type="submit"{% if not genres %} disabled{% endif %}>
+                        <span>&#10022;</span> Find Our Perfect Movie <span>&rarr;</span>
+                    </button>
                 </div>
-
-                <div class="time-grid">
-
-                    <label class="time-option">
-                        <input type="radio" name="time" checked>
-                        <span class="time-content">
-                            <strong>Under 90</strong>
-                            <small>Quick & sweet</small>
-                            <span class="time-icon">⏱</span>
-                        </span>
-                    </label>
-
-                    <label class="time-option">
-                        <input type="radio" name="time">
-                        <span class="time-content">
-                            <strong>90–120</strong>
-                            <small>Perfect evening</small>
-                            <span class="time-icon">🍿</span>
-                        </span>
-                    </label>
-
-                    <label class="time-option">
-                        <input type="radio" name="time">
-                        <span class="time-content">
-                            <strong>120–150</strong>
-                            <small>Movie adventure</small>
-                            <span class="time-icon">🎬</span>
-                        </span>
-                    </label>
-
-                    <label class="time-option">
-                        <input type="radio" name="time">
-                        <span class="time-content">
-                            <strong>150+</strong>
-                            <small>All night long</small>
-                            <span class="time-icon">🌙</span>
-                        </span>
-                    </label>
-
-                </div>
-            </div>
-
-            <!-- RECOMMENDATION PREFERENCE -->
-            <div class="section-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="number">05</span>
-                        <h3>What matters most?</h3>
-                    </div>
-                    <span class="hint">Choose your priority</span>
-                </div>
-
-                <div class="priority-grid">
-
-                    <label class="priority-option">
-                        <input type="radio" name="priority" checked>
-                        <span class="priority-content">
-                            <span class="priority-icon">👥</span>
-                            <strong>Everyone Included</strong>
-                            <small>Find a movie that matches the most people.</small>
-                        </span>
-                    </label>
-
-                    <label class="priority-option">
-                        <input type="radio" name="priority">
-                        <span class="priority-content">
-                            <span class="priority-icon">⭐</span>
-                            <strong>Highest Rated</strong>
-                            <small>Choose the best-rated movie possible.</small>
-                        </span>
-                    </label>
-
-                    <label class="priority-option">
-                        <input type="radio" name="priority">
-                        <span class="priority-content">
-                            <span class="priority-icon">⚖️</span>
-                            <strong>Best Balance</strong>
-                            <small>Balance group preferences and ratings.</small>
-                        </span>
-                    </label>
-
-                </div>
-            </div>
-
-            <div class="find-button-container">
-                <p>✨ A perfect movie night is just one click away.</p>
-                <button class="find-button" type="button">
-                    <span>✦</span> Find Our Perfect Movie <span>→</span>
-                </button>
-            </div>
-
+            </form>
         </section>
 
         <!-- RECOMMENDATIONS -->
         <section class="recommendations section" id="recommendations">
-
             <div class="section-heading">
                 <div>
                     <div class="eyebrow">HANDPICKED FOR YOUR GROUP</div>
                     <h2>Your Movie <span>Matches</span></h2>
-                    <p>Movies that bring everyone's taste together.</p>
+                    {% if result and result.picks %}
+                    <p>Time limit: {{ time_limit }} minutes</p>
+                    {% endif %}
                 </div>
-
-                <div class="match-summary">
-                    <span>✦</span> 3 MOVIES FOUND
-                </div>
+                {% if result and result.picks %}
+                {% set count = result.picks|length %}
+                <div class="match-summary"><span>&#10022;</span> {{ count }} {{ 'MOVIE' if count == 1 else 'MOVIES' }} FOUND</div>
+                {% endif %}
             </div>
 
+            {% if errors %}
+            <div class="search-message" role="alert">
+                <p>Check your preferences and try again.</p>
+                <ul>
+                    {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+                <a href="#preferences">Back to preferences</a>
+            </div>
+            {% elif search_error %}
+            <p class="search-message" role="alert">
+                {{ search_error }}
+                {% if genres %}
+                <a href="#preferences">Back to preferences</a>
+                {% else %}
+                <a href="{{ url_for('index', _anchor='preferences') }}">Start a new search</a>
+                {% endif %}
+            </p>
+            {% elif not genres and submitted %}
+            <p class="search-message" role="alert">TMDB genres are currently unavailable. Please try again later.</p>
+            {% elif genres and not result %}
+            <p class="search-message">Submit your group's preferences to see movie matches.</p>
+            {% elif result and result.status == 'no_results' %}
+            <p class="search-message">No movies matched your group's genres within {{ time_limit }} minutes.</p>
+            {% elif result and result.status == 'partial' %}
+            <p class="search-message" role="status">Some movies could not be verified. Here are the matches we could confirm.</p>
+            {% endif %}
+
+            {% if result and result.picks %}
+            <section class="search-message viewing-controls" id="where-to-watch" aria-labelledby="viewing-heading">
+                <h3 id="viewing-heading">Where to Watch</h3>
+                {% if viewing_config_message %}
+                <p>{{ viewing_config_message }}</p>
+                {% elif viewing and not viewing.countries %}
+                <p role="alert">Viewing countries are temporarily unavailable. <a href="{{ url_for('index', _anchor='where-to-watch') }}">Retry loading countries</a></p>
+                {% elif viewing %}
+                {% if 'PS' not in viewing.countries %}
+                <p>Palestine (PS) is outside TMDB's reported viewing coverage. Choose a supported country to see its offers.</p>
+                {% endif %}
+                {% if viewing.error %}
+                <p role="alert">{{ viewing.error }}</p>
+                {% endif %}
+                {% if viewing.country_name %}
+                <p>Showing viewing options for <strong>{{ viewing.country_name }}</strong>.</p>
+                {% elif viewing.country %}
+                <p>The previous country is outside the current reported coverage. Choose a supported country.</p>
+                {% endif %}
+                <form method="post" action="{{ url_for('update_viewing', retry=false, _anchor='where-to-watch') }}">
+                    <input type="hidden" name="search_token" value="{{ viewing.search_token }}">
+                    <label for="viewing-country">Viewing country</label>
+                    <select id="viewing-country" name="country" required>
+                        <option value="">Choose a country</option>
+                        {% for code, name in viewing.countries.items() %}
+                        <option value="{{ code }}"{% if code == viewing.country %} selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="find-button" type="submit">Show watching options</button>
+                </form>
+                {% if viewing.country_name and none in viewing.movies.values() %}
+                <form method="post" action="{{ url_for('update_viewing', retry=true, _anchor='where-to-watch') }}">
+                    <input type="hidden" name="search_token" value="{{ viewing.search_token }}">
+                    <input type="hidden" name="country" value="{{ viewing.country }}">
+                    <button class="find-button" type="submit">Retry unavailable lookups</button>
+                </form>
+                {% endif %}
+                {% endif %}
+                <p>Viewing availability data provided by JustWatch.</p>
+            </section>
             <div class="movie-grid">
-
-                <!-- MOVIE 1 -->
-                <article class="movie-card featured-movie">
+                {% for movie in result.picks %}
+                <article class="movie-card{% if loop.first %} featured-movie{% endif %}">
                     <div class="movie-poster">
-                        <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600"
-                            alt="Cinema movie poster">
-
-                        <span class="top-pick">✦ TOP MATCH</span>
-                        <span class="compatibility">96% Match</span>
+                        {% if movie.posterUrl %}
+                        <img src="{{ movie.posterUrl }}" alt="Poster for {{ movie.title }}" loading="lazy">
+                        {% else %}
+                        <div class="poster-placeholder">Poster unavailable</div>
+                        {% endif %}
+                        {% if loop.first %}<span class="top-pick">&#10022; TOP MATCH</span>{% endif %}
+                        <span class="compatibility">{{ movie.coverage }} of {{ movie.participantCount }} matched</span>
                     </div>
 
                     <div class="movie-details">
-                        <div class="movie-meta">
-                            <span>2024</span>
-                            <span>•</span>
-                            <span>Drama / Romance</span>
-                        </div>
-
-                        <h3>The Perfect Story</h3>
-
-                        <div class="movie-rating">
-                            <span>★</span> 8.7 <small>/ 10</small>
-                            <span class="runtime">⏱ 105 min</span>
-                        </div>
-
+                        <p class="movie-meta">{{ movie.runtime }} min &middot; {{ movie.minutesLeft }} min remaining</p>
+                        <h3>{{ movie.title }}</h3>
+                        {% if movie.ratings.imdbRating is not none or movie.tmdbRating is not none or movie.ratings.extraRatings %}
+                        <ul class="movie-rating">
+                            {% if movie.ratings.imdbRating is not none %}
+                            <li>IMDb {{ movie.ratings.imdbRating }}/10</li>
+                            {% endif %}
+                            {% if movie.tmdbRating is not none %}
+                            <li>TMDB {{ movie.tmdbRating }}/10</li>
+                            {% endif %}
+                            {% for rating in movie.ratings.extraRatings %}
+                            <li>{{ rating.source }} {{ rating.value }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
                         <div class="match-reason">
-                            <strong>Why it matches</strong>
-                            <p>Matches the preferences of all three members.</p>
+                            <strong>Who it matches</strong>
+                            {% for person in movie.matchedPeople %}
+                            <p>{{ person.name }} &middot; {{ person.genres|join(', ') }}</p>
+                            {% endfor %}
                         </div>
-
-                        <div class="match-progress">
-                            <span style="width:96%"></span>
+                        <div class="match-progress" aria-hidden="true">
+                            <span style="width: {{ 100 * movie.coverage / movie.participantCount }}%"></span>
                         </div>
+                        {% if viewing and viewing.country_name %}
+                        {% set options = viewing.movies.get(movie.id) %}
+                        <section class="movie-viewing">
+                            <h4>Where to Watch in {{ viewing.country_name }}</h4>
+                            {% if options is none %}
+                            <p>Viewing lookup unavailable. <a href="#where-to-watch">Go to retry</a>.</p>
+                            {% else %}
+                            {% for group, providers in options.groups.items() %}
+                            <h5>{{ group }}</h5>
+                            <ul>
+                                {% for provider in providers %}
+                                <li>
+                                    {% if provider.logo %}
+                                    <img src="{{ provider.logo }}" alt="" width="26" height="26" loading="lazy">
+                                    {% endif %}
+                                    <span>{{ provider.name }}</span>
+                                    {% if provider.website %}
+                                    <a href="{{ provider.website }}" aria-label="{{ provider.name }} provider website">Provider website</a>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p>No reported offers for this country.</p>
+                            {% endfor %}
+                            {% if options.link %}
+                            <p><a href="{{ options.link }}">View watching options</a></p>
+                            {% endif %}
+                            {% endif %}
+                        </section>
+                        {% endif %}
                     </div>
                 </article>
-
-                <!-- MOVIE 2 -->
-                <article class="movie-card">
-                    <div class="movie-poster">
-                        <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600"
-                            alt="Cinema movie poster">
-
-                        <span class="compatibility">89% Match</span>
-                    </div>
-
-                    <div class="movie-details">
-                        <div class="movie-meta">
-                            <span>2023</span>
-                            <span>•</span>
-                            <span>Comedy / Drama</span>
-                        </div>
-
-                        <h3>Midnight Memories</h3>
-
-                        <div class="movie-rating">
-                            <span>★</span> 8.2 <small>/ 10</small>
-                            <span class="runtime">⏱ 98 min</span>
-                        </div>
-
-                        <div class="match-reason">
-                            <strong>Why it matches</strong>
-                            <p>A great balance between comedy and drama.</p>
-                        </div>
-
-                        <div class="match-progress">
-                            <span style="width:89%"></span>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- MOVIE 3 -->
-                <article class="movie-card">
-                    <div class="movie-poster">
-                        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600"
-                            alt="Cinema movie poster">
-
-                        <span class="compatibility">82% Match</span>
-                    </div>
-
-                    <div class="movie-details">
-                        <div class="movie-meta">
-                            <span>2022</span>
-                            <span>•</span>
-                            <span>Mystery / Thriller</span>
-                        </div>
-
-                        <h3>Beyond The Shadows</h3>
-
-                        <div class="movie-rating">
-                            <span>★</span> 8.5 <small>/ 10</small>
-                            <span class="runtime">⏱ 115 min</span>
-                        </div>
-
-                        <div class="match-reason">
-                            <strong>Why it matches</strong>
-                            <p>Perfect for viewers who enjoy mystery and suspense.</p>
-                        </div>
-
-                        <div class="match-progress">
-                            <span style="width:82%"></span>
-                        </div>
-                    </div>
-                </article>
-
+                {% endfor %}
             </div>
+            {% endif %}
 
+            {% if result and result.extension %}
+            <div class="search-message extension-offer">
+                <p>
+                    With {{ result.extension.extraMinutes }} more minutes ({{ result.extension.proposedMaxMinutes }} total),
+                    a movie could match {{ result.extension.newCoverage }} of {{ participant_count }} participants.
+                </p>
+                {% if offer_id %}
+                <form method="post" action="{{ url_for('accept_extension', _anchor='recommendations') }}">
+                    <input type="hidden" name="offer_id" value="{{ offer_id }}">
+                    <button class="find-button" type="submit">Accept extra time</button>
+                </form>
+                {% elif extension_config_message %}
+                <p>{{ extension_config_message }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if result and result.warnings %}
+            <ul class="search-message search-warnings">
+                {% for warning in result.warnings %}<li>{{ warning }}</li>{% endfor %}
+            </ul>
+            {% endif %}
         </section>
 
         <!-- FOOTER -->
