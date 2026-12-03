@@ -49,16 +49,16 @@ Open `http://127.0.0.1:5000/`. A fresh environment built from commit `897dfa6` s
 
 ## Demo Part 1 · Postman APIs
 
-Create `TMDB_TOKEN` and `OMDB_API_KEY` in your Postman Local Vault. Use the placeholders below in the request definitions. Show the response body during the demo and keep the Postman Console and resolved credential-bearing URLs off-screen. [Postman Local Vault documentation](https://learning.postman.com/docs/use/postman-vault/postman-vault-secrets/)
+Import [CineMatch.postman_collection.json](CineMatch.postman_collection.json). Use local values for the collection variables `tmdb_token` and `omdb_api_key`. Keep their shared and exported values blank. If you use Postman Local Vault, replace the credential references in your local requests with `{{vault:TMDB_TOKEN}}` and `{{vault:OMDB_API_KEY}}`, respectively. The TMDB requests use Bearer authorization, and the OMDb requests use the `apikey` query parameter. Show the response body during the demo and keep the Postman Console and resolved credential-bearing URLs off-screen. [Postman Local Vault documentation](https://learning.postman.com/docs/use/postman-vault/postman-vault-secrets/)
 
-| Step | GET request | Show in the response |
+| Step | Collection requests | Show in the response |
 | --- | --- | --- |
-| 1. Discover movies | `https://api.themoviedb.org/3/discover/movie` with params `language=en-US`, `with_genres=18\|35`, `with_runtime.gte=1`, `with_runtime.lte=90`, `include_adult=false`, `include_video=false`, `sort_by=popularity.desc`, `page=1` | Show `results`, choose a film, and save its `id` as `{{movie_id}}`. |
-| 2. Get its IMDb ID | `https://api.themoviedb.org/3/movie/{{movie_id}}/external_ids` | Save `imdb_id` as `{{imdb_id}}`. CineMatch retrieves the same ID by appending `external_ids` when it requests movie details. |
-| 3. Compare OMDb JSON and XML | `https://www.omdbapi.com/` with params `apikey={{vault:OMDB_API_KEY}}`, `i={{imdb_id}}`, and `r=json`. Duplicate the request with `r=xml`. | Compare the same title and IMDb rating in the JSON fields and XML attributes. Confirm the IMDb rating is a number for the selected film. |
-| 4. Inspect viewing coverage | `https://api.themoviedb.org/3/watch/providers/regions` and `https://api.themoviedb.org/3/movie/{{movie_id}}/watch/providers` | Check for `iso_3166_1=PS` in the regions response. Find a country in the movie's `results` with offers and show its provider groups and TMDB watching link when present. |
+| 1. Discover movies | **TMDB - Genre List**, then **TMDB - Discover OR**. The collection uses Comedy or Action (`35\|28`) and a 90-minute limit. | Choose a result and manually copy its `id` into the collection variable `tmdb_movie_id`. |
+| 2. Get its IMDb ID | **TMDB - Movie Details** sends `/3/movie/{{tmdb_movie_id}}` with `append_to_response=external_ids`. | Manually copy `external_ids.imdb_id` into the collection variable `imdb_id`. |
+| 3. Compare OMDb JSON and XML | **OMDb - Movie Ratings JSON** and **OMDb - Movie Ratings XML** both send `i={{imdb_id}}`, with `r=json` and `r=xml` respectively. | Compare the same title and IMDb rating in the JSON fields and XML attributes. Confirm the IMDb rating is numeric for the selected film. |
+| 4. Inspect viewing coverage | **TMDB - Watch Regions** and **TMDB - Movie Watch Providers**. The latter sends `/3/movie/{{tmdb_movie_id}}/watch/providers`. | Check for `iso_3166_1=PS` in the regions response. Find a country in the movie's `results` with offers and show its provider groups and TMDB watching link when present. |
 
-For the TMDB requests, use the `Authorization` header with `Bearer {{vault:TMDB_TOKEN}}` and `Accept: application/json`. [TMDB authentication](https://developer.themoviedb.org/docs/authentication-application) · [TMDB discovery](https://developer.themoviedb.org/reference/discover-movie) · [TMDB external IDs](https://developer.themoviedb.org/reference/movie-external-ids) · [TMDB viewing regions](https://developer.themoviedb.org/reference/watch-providers-available-regions)
+The collection also includes an AND discovery comparison, a repeat search with a 105-minute cap, and an OMDb invalid-ID example. [TMDB authentication](https://developer.themoviedb.org/docs/authentication-application) · [TMDB discovery](https://developer.themoviedb.org/reference/discover-movie) · [TMDB viewing regions](https://developer.themoviedb.org/reference/watch-providers-available-regions)
 
 ## Demo Part 2 · Browser
 
@@ -71,3 +71,12 @@ For the TMDB requests, use the `Authorization` header with `Bearer {{vault:TMDB_
 - Live TMDB genres, results, providers, and PS coverage are pending because `TMDB_TOKEN` was unset. The live PS result is unknown. A live OMDb rating and the Postman JSON/XML comparison are pending because `OMDB_API_KEY` was unset. `FLASK_SECRET_KEY` was also unset, so the live browser country switch and extension flow need local configuration.
 - Headless Chrome verified the fixture demo with **Avery — Drama**, **Sam — Comedy**, and **90 minutes**. It showed Festival Drama and Evening Comedy, fixture ratings, and a **7-minute** offer. Switching from the **United States** (fixture subscription) to the **United Kingdom** (fixture rental) kept the cards in the same order. The watching link navigated to the expected movie ID and `GB` locale with the response intercepted by the test. Accepting extra time showed The Shared Pick, raised the limit to **97 minutes**, improved best coverage from **1/2 to 2/2**, and kept the United Kingdom selected. The corresponding live demo and external watch page are still pending.
 - Milestones 1–4 passed through Flask's test client. Their scripts (`milestone1_verify.py` through `milestone4_verify.py`) and the local browser fixture and verification scripts live under the ignored `.venv/` directory. A fresh checkout contains the Flask app and setup instructions.
+
+### OMDb tests in a fresh checkout
+
+After installing `requirements.txt`, run the team's mocked OMDb tests in PowerShell from the repository root. The tests use Python's standard-library `unittest` and the existing `requests` dependency. They need no API credentials or extra test packages.
+
+```powershell
+Set-Location assignment1
+..\.venv\Scripts\python.exe -m unittest discover -s tests -p 'test_omdb.py' -v
+```
